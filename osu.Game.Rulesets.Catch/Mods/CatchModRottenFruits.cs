@@ -25,7 +25,7 @@ namespace osu.Game.Rulesets.Catch.Mods
         public override LocalisableString Description => "The fruit has gone bad... dodge it!";
         public override IconUsage? Icon => OsuIcon.ModRottenFruits;
         public override string Acronym => "RF";
-        public override Type[] IncompatibleMods => new[] { typeof(CatchModAutoplay), typeof(CatchModCinema) };
+        public override Type[] IncompatibleMods => new[] { typeof(CatchModAutoplay), typeof(CatchModCinema), typeof(CatchModDifficultyAdjust) };
         public override ModType Type => ModType.Conversion;
 
         private CatcherArea catcherArea = null!;
