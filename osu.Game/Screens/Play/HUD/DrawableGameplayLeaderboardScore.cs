@@ -53,6 +53,8 @@ namespace osu.Game.Screens.Play.HUD
 
         public Bindable<bool> Expanded { get; } = new BindableBool();
 
+        public Bindable<bool> ShowAvatar = new Bindable<bool>(true);
+
         public BindableLong TotalScore { get; } = new BindableLong();
         public BindableDouble Accuracy { get; } = new BindableDouble(1);
         public BindableInt Combo { get; } = new BindableInt();
@@ -129,12 +131,13 @@ namespace osu.Game.Screens.Play.HUD
             AddLayout(drawSizeLayout);
         }
 
+        private Container avatarLayer = null!;
+        private Container positionTextContainer = null!;
+
         [BackgroundDependencyLoader]
         private void load()
         {
             const float corner_radius = 10;
-
-            Container avatarLayer;
 
             InternalChild = scorePanel = new FillFlowContainer
             {
@@ -160,13 +163,12 @@ namespace osu.Game.Screens.Play.HUD
                             {
                                 RelativeSizeAxes = Axes.Both,
                             },
-                            new Container
+                            positionTextContainer = new Container
                             {
                                 Anchor = Anchor.TopRight,
                                 Origin = Anchor.TopRight,
                                 Width = regular_left_panel_width,
                                 // This may not be mathematically accurate but the position text looks best aligned with it.
-                                Padding = new MarginPadding { Right = avatar_size / 2 - SHEAR_WIDTH / 2 },
                                 RelativeSizeAxes = Axes.Y,
                                 Child = positionText = new OsuSpriteText
                                 {
@@ -207,7 +209,6 @@ namespace osu.Game.Screens.Play.HUD
                     {
                         RelativeSizeAxes = Axes.Y,
                         // negative left margin to make the X position of the right layer directly at the avatar center (rendered behind it).
-                        Margin = new MarginPadding { Left = -avatar_size / 2 },
                         Children = new Drawable[]
                         {
                             rightLayerGradient = new Box
@@ -217,7 +218,6 @@ namespace osu.Game.Screens.Play.HUD
                             scoreComponents = new Container
                             {
                                 RelativeSizeAxes = Axes.Both,
-                                Padding = new MarginPadding { Left = avatar_size / 2 + 4, Right = 20, Vertical = 5 },
                                 Shear = -OsuGame.SHEAR,
                                 Children = new Drawable[]
                                 {
@@ -313,7 +313,8 @@ namespace osu.Game.Screens.Play.HUD
 
             Combo.BindValueChanged(v => comboText.Text = $@"{v.NewValue}x", true);
 
-            Expanded.BindValueChanged(onExpanded, true);
+            Expanded.BindValueChanged(_ => updateExpansionState());
+            ShowAvatar.BindValueChanged(_ => updateExpansionState(), true);
 
             HasQuit.BindValueChanged(_ => updatePanelState());
             ScorePosition.BindValueChanged(_ => updatePanelState(), true);
@@ -321,21 +322,43 @@ namespace osu.Game.Screens.Play.HUD
             FinishTransforms(true);
         }
 
-        private void updateScore() => scoreText.Text = (getDisplayScoreFunction?.Invoke(scoreDisplayMode.Value) ?? TotalScore.Value).ToString("N0");
-
-        private void onExpanded(ValueChangedEvent<bool> expanded)
+        private void updateExpansionState()
         {
-            if (expanded.NewValue)
+            if (ShowAvatar.Value)
+            {
+                avatarLayer.Show();
+            }
+            else
+            {
+                avatarLayer.Hide();
+            }
+
+            float avatarPadding = (ShowAvatar.Value ? avatar_size / 2 : 0);
+
+            positionTextContainer.Padding = new MarginPadding { Right = avatarPadding - SHEAR_WIDTH / 2 };
+
+            scoreComponents.Padding = new MarginPadding
+            {
+                Left = avatarPadding + 4,
+                Right = 20,
+                Vertical = 5
+            };
+
+            rightLayer.Margin = new MarginPadding { Left = -avatarPadding };
+
+            if (Expanded.Value)
             {
                 rightLayer.ResizeWidthTo(computeRightLayerWidth(), panel_transition_duration, Easing.OutQuint);
                 scoreComponents.FadeIn(panel_transition_duration, Easing.OutQuint);
             }
             else
             {
-                rightLayer.ResizeWidthTo(avatar_size / 2, panel_transition_duration, Easing.OutQuint);
+                rightLayer.ResizeWidthTo(avatarPadding, panel_transition_duration, Easing.OutQuint);
                 scoreComponents.FadeOut(text_transition_duration, Easing.OutQuint);
             }
         }
+
+        private void updateScore() => scoreText.Text = (getDisplayScoreFunction?.Invoke(scoreDisplayMode.Value) ?? TotalScore.Value).ToString("N0");
 
         private void updatePanelState()
         {

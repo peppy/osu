@@ -33,6 +33,9 @@ namespace osu.Game.Screens.Play.HUD
         [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.CollapseDuringGameplay), nameof(SkinnableComponentStrings.CollapseDuringGameplayDescription))]
         public Bindable<bool> CollapseDuringGameplay { get; } = new BindableBool(true);
 
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ShowAvatars))]
+        public Bindable<bool> ShowAvatars { get; } = new BindableBool(true);
+
         private readonly Bindable<bool> expanded = new BindableBool();
 
         [Resolved]
@@ -149,7 +152,10 @@ namespace osu.Game.Screens.Play.HUD
         }
 
         protected virtual DrawableGameplayLeaderboardScore CreateLeaderboardScoreDrawable(GameplayLeaderboardScore score) =>
-            new DrawableGameplayLeaderboardScore(score);
+            new DrawableGameplayLeaderboardScore(score)
+            {
+                ShowAvatar = { BindTarget = ShowAvatars }
+            };
 
         protected override void Update()
         {

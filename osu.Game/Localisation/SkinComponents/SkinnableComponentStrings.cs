@@ -75,6 +75,11 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString CollapseDuringGameplay => new TranslatableString(getKey(@"collapse_during_gameplay"), @"Collapse during gameplay");
 
         /// <summary>
+        /// "Show avatars"
+        /// </summary>
+        public static LocalisableString ShowAvatars => new TranslatableString(getKey(@"show_avatars"), @"Show avatars");
+
+        /// <summary>
         /// "If enabled, the leaderboard will become more compact during active gameplay."
         /// </summary>
         public static LocalisableString CollapseDuringGameplayDescription => new TranslatableString(getKey(@"if_enabled_the_leaderboard_will"), @"If enabled, the leaderboard will become more compact during active gameplay.");

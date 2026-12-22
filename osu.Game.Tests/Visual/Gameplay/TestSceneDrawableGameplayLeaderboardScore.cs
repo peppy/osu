@@ -20,6 +20,7 @@ namespace osu.Game.Tests.Visual.Gameplay
         private readonly Bindable<int?> position = new Bindable<int?>();
         private readonly BindableBool quit = new BindableBool();
         private readonly BindableBool expanded = new BindableBool();
+        private readonly BindableBool avatars = new BindableBool();
 
         public TestSceneDrawableGameplayLeaderboardScore()
         {
@@ -27,6 +28,7 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddSliderStep("position", 1, 100, 5, s => position.Value = s);
             AddToggleStep("toggle quit", q => quit.Value = q);
             AddToggleStep("toggle expanded", e => expanded.Value = e);
+            AddToggleStep("toggle avatars", e => avatars.Value = e);
         }
 
         private static readonly OsuColour osu_colour = new OsuColour();
@@ -61,6 +63,7 @@ namespace osu.Game.Tests.Visual.Gameplay
                     Child = new DrawableGameplayLeaderboardScore(score)
                     {
                         Expanded = { BindTarget = expanded },
+                        ShowAvatar = { BindTarget = avatars },
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
                     }
